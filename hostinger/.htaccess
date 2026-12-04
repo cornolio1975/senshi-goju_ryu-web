@@ -3,8 +3,8 @@ DirectoryIndex index.html
 RewriteEngine On
 RewriteBase /clubs/senshi_goju-ryu/
 RewriteRule ^admin/?$ admin.html [L]
-RewriteRule ^(?:config\.php|README\.md|build\.mjs|Admin\.tsx)$ - [F,L,NC]
-<FilesMatch "^(config\.php|.*\.(sqlite|db|log|bak))$">
+RewriteRule ^(?:config\.php|password-reset\.php|README\.md|build\.mjs|Admin\.tsx)$ - [F,L,NC]
+<FilesMatch "^(config\.php|password-reset\.php|.*\.(sqlite|db|log|bak))$">
 Require all denied
 </FilesMatch>
 <IfModule mod_headers.c>

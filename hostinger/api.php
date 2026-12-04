@@ -212,7 +212,11 @@ try {
   session_start();
   if(!isset($_SESSION['csrf']))$_SESSION['csrf']=bin2hex(random_bytes(32));
   if(isset($_SESSION['last'])&&time()-$_SESSION['last']>1800)unset($_SESSION['auth']);
-  if(isset($_GET['session']))reply(['authenticated'=>!empty($_SESSION['auth']),'csrf'=>$_SESSION['csrf']]);
+  if(isset($_GET['session'])){
+    $currentHash=$db->query("SELECT value FROM settings WHERE key='password'")->fetchColumn();
+    $authenticated=!empty($_SESSION['auth'])&&$currentHash&&hash_equals(hash('sha256',$currentHash),(string)($_SESSION['credential']??''));
+    reply(['authenticated'=>(bool)$authenticated,'csrf'=>$_SESSION['csrf']]);
+  }
   if($_SERVER['REQUEST_METHOD']!=='POST')reply(['error'=>'Method not allowed'],405);
 
   $origin=$_SERVER['HTTP_ORIGIN']??'';
@@ -230,6 +234,11 @@ try {
   }
 
   $action=$_POST['action']??'';
+  if($action==='request_password_reset'||$action==='confirm_password_reset'){
+    define('SENSHI_RESET',true);
+    require __DIR__.'/password-reset.php';
+    handlePasswordReset($db,$storage,$hash,$action);
+  }
   if($action==='login'){
     $ip=hash('sha256',$_SERVER['REMOTE_ADDR']??'unknown');
     $q=$db->prepare('SELECT * FROM attempts WHERE ip=?');

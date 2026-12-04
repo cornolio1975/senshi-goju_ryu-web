@@ -103,13 +103,23 @@ assert.equal(apiPhp.includes('FILEINFO_MIME_TYPE'), true, 'api.php must validate
 console.log('✓ Test 4 Passed: Backend SQLite schema, preserved instructors, CSRF, rate-limiting, MIME checks & audit logging verified.');
 
 // Test 5: Verify Build Output & Asset Versioning
-for (const f of ['index.html', 'admin.html', 'app.js', 'styles.css', 'api.php', '.htaccess', 'club_logo.png']) {
+for (const f of ['index.html', 'admin.html', 'app.js', 'styles.css', 'api.php', 'password-reset.php', 'admin-password-reset.js', 'reset-password.html', 'reset-password.js', 'reset-password.css', '.htaccess', 'club_logo.png']) {
   assert.equal(existsSync(path.join(root, 'hostinger/dist', f)), true, `dist/${f} must exist`);
 }
 const indexHtml = readFileSync(path.join(root, 'hostinger/dist/index.html'), 'utf8');
 assert.equal(indexHtml.includes('app.js?v=9'), true, 'index.html must reference cache-busted app.js?v=9');
 assert.equal(indexHtml.includes('styles.css?v=9'), true, 'index.html must reference cache-busted styles.css?v=9');
-console.log('✓ Test 5 Passed: All Hostinger subfolder dist assets present and cache-busted (?v=9).');
+const adminHtml = readFileSync(path.join(root, 'hostinger/dist/admin.html'), 'utf8');
+assert.equal(adminHtml.includes('admin-password-reset.js?v=1'), true, 'admin.html must include admin-password-reset.js?v=1');
+console.log('✓ Test 5 Passed: All Hostinger subfolder dist assets (including password reset) present and cache-busted.');
+
+// Test 6: Verify Password Reset Security & Routing
+const resetPhp = readFileSync(path.join(root, 'hostinger/password-reset.php'), 'utf8');
+assert.equal(resetPhp.includes("defined('SENSHI_RESET')"), true, 'password-reset.php must guard against direct HTTP execution');
+assert.equal(resetPhp.includes("https://spsportdatasolution.org/clubs/senshi_goju-ryu/reset-password.html#"), true, 'password-reset.php must link back to HTTPS Senshi subfolder');
+assert.equal(resetPhp.includes("admin_password_reset"), true, 'password-reset.php must use admin_password_reset table');
+assert.equal(apiPhp.includes("request_password_reset") && apiPhp.includes("confirm_password_reset"), true, 'api.php must route password reset actions');
+console.log('✓ Test 6 Passed: Password reset routing, HTTPS subfolder link, and direct-access guard verified.');
 
 console.log('\nALL AUTOMATED TESTS PASSED SUCCESSFULLY.');
 
