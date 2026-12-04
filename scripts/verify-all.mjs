@@ -107,8 +107,8 @@ for (const f of ['index.html', 'admin.html', 'app.js', 'styles.css', 'api.php', 
   assert.equal(existsSync(path.join(root, 'hostinger/dist', f)), true, `dist/${f} must exist`);
 }
 const indexHtml = readFileSync(path.join(root, 'hostinger/dist/index.html'), 'utf8');
-assert.equal(indexHtml.includes('app.js?v=9'), true, 'index.html must reference cache-busted app.js?v=9');
-assert.equal(indexHtml.includes('styles.css?v=9'), true, 'index.html must reference cache-busted styles.css?v=9');
+assert.equal(indexHtml.includes('app.js?v=10'), true, 'index.html must reference cache-busted app.js?v=10');
+assert.equal(indexHtml.includes('styles.css?v=10'), true, 'index.html must reference cache-busted styles.css?v=10');
 const adminHtml = readFileSync(path.join(root, 'hostinger/dist/admin.html'), 'utf8');
 assert.equal(adminHtml.includes('admin-password-reset.js?v=1'), true, 'admin.html must include admin-password-reset.js?v=1');
 console.log('✓ Test 5 Passed: All Hostinger subfolder dist assets (including password reset) present and cache-busted.');
